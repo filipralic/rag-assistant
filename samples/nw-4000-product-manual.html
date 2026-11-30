@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head><title>NW-4000 Autonomous Warehouse Robot - Operator Manual</title>
+<style>body{font-family:sans-serif}</style><script>console.log("analytics")</script></head>
+<body>
+<nav><a href="/">Home</a> | <a href="/products">Products</a></nav>
+<h1>NW-4000 Operator Manual</h1>
+<p>The NW-4000 is an autonomous mobile robot for moving pallets and racks inside warehouses. This manual covers specifications, daily operation, error codes and maintenance.</p>
+
+<h2>Technical specifications</h2>
+<ul>
+  <li>Maximum payload: 600 kg</li>
+  <li>Top speed: 2.0 m/s unloaded, 1.2 m/s at full payload</li>
+  <li>Battery: lithium iron phosphate, up to 10 hours of operation per charge</li>
+  <li>Charging: 90 minutes from 10% to 80% at an NW-Dock charging station</li>
+  <li>Navigation: 360-degree lidar, two depth cameras and floor fiducial markers</li>
+  <li>Operating temperature: 0 to 40 degrees Celsius</li>
+</ul>
+
+<h2>Daily operation</h2>
+<p>Before the first shift, the operator performs a pre-shift check: confirm both emergency stop buttons release correctly, wipe the lidar window, and check that the status light ring is green.</p>
+<p>Robots are assigned missions from the Northwind Fleet Manager. An operator can pause a single robot from the tablet app or pause the whole fleet from the Fleet Manager dashboard.</p>
+
+<h2>Safety</h2>
+<p>The NW-4000 has a red emergency stop button on each side. Pressing either button immediately cuts power to the drive motors. To resume, twist the button to release it and confirm the restart in the tablet app.</p>
+<p>Never ride on the robot or place loads above the rated 600 kg payload. Keep a clearance of at least 50 cm around a robot that is turning.</p>
+
+<h2>Error codes</h2>
+<table>
+  <tr><th>Code</th><th>Meaning</th><th>What to do</th></tr>
+  <tr><td>E-101</td><td>Lidar obstructed or dirty</td><td>Clean the lidar window with a microfiber cloth and restart the mission.</td></tr>
+  <tr><td>E-204</td><td>Battery over temperature</td><td>Stop the robot, move it away from heat sources, and contact Northwind support. Do not charge the robot until support confirms it is safe.</td></tr>
+  <tr><td>E-317</td><td>Wheel motor stall</td><td>Check for debris or shrink wrap caught in the wheels. If the error repeats, take the robot out of service.</td></tr>
+  <tr><td>E-450</td><td>Lost localization</td><td>Drive the robot manually to the nearest fiducial marker and re-localize from the tablet app.</td></tr>
+</table>
+
+<h2>Maintenance schedule</h2>
+<ul>
+  <li>Weekly: clean the lidar window and depth cameras.</li>
+  <li>Monthly: inspect the wheels and bumper for damage.</li>
+  <li>Every 2,000 operating hours: replace the drive wheels.</li>
+  <li>Every 5 years or 3,000 charge cycles: replace the battery pack.</li>
+</ul>
+<footer>Copyright Northwind Robotics</footer>
+</body>
+</html>

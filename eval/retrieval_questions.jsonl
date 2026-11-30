@@ -1,0 +1,30 @@
+{"question": "How many vacation days do I get per year?", "file": "employee-handbook.md", "contains": "25 days of paid vacation"}
+{"question": "Can I bring unused holiday into next year?", "file": "employee-handbook.md", "contains": "carried over"}
+{"question": "How much paid time off do new parents get?", "file": "employee-handbook.md", "contains": "16 weeks"}
+{"question": "Is there leave for the partner who isn't the main caregiver?", "file": "employee-handbook.md", "contains": "secondary caregiver"}
+{"question": "How many days a week can I work from home?", "file": "employee-handbook.md", "contains": "three days per week"}
+{"question": "What hours am I expected to be available for meetings?", "file": "employee-handbook.md", "contains": "10:00 to 15:00"}
+{"question": "Can I work from abroad for a month?", "file": "employee-handbook.md", "contains": "another country"}
+{"question": "What budget is there for courses and conferences?", "file": "employee-handbook.md", "contains": "1,500 EUR"}
+{"question": "Do I need approval before buying something expensive for work?", "file": "employee-handbook.md", "contains": "pre-approval"}
+{"question": "When do I need a doctor's certificate when ill?", "file": "employee-handbook.md", "contains": "fourth consecutive sick day"}
+{"question": "When are promotions decided?", "file": "employee-handbook.md", "contains": "calibration committee"}
+{"question": "How long should my password be?", "file": "information-security-policy.pdf", "contains": "14 characters"}
+{"question": "Do admins need a physical security key?", "file": "information-security-policy.pdf", "contains": "hardware security key"}
+{"question": "Who do I tell if I lose my laptop?", "file": "information-security-policy.pdf", "contains": "security@northwind.example"}
+{"question": "What are the levels of data sensitivity?", "file": "information-security-policy.pdf", "contains": "four levels"}
+{"question": "How often is team access audited?", "file": "information-security-policy.pdf", "contains": "every quarter"}
+{"question": "What does error E-204 mean?", "file": "nw-4000-product-manual.html", "contains": "E-204"}
+{"question": "The robot says its lidar is blocked, what do I do?", "file": "nw-4000-product-manual.html", "contains": "E-101"}
+{"question": "How heavy a load can the robot carry?", "file": "nw-4000-product-manual.html", "contains": "600 kg"}
+{"question": "How long does it take to recharge the robot?", "file": "nw-4000-product-manual.html", "contains": "90 minutes"}
+{"question": "When should the drive wheels be swapped?", "file": "nw-4000-product-manual.html", "contains": "2,000 operating hours"}
+{"question": "How do I stop the robot in an emergency?", "file": "nw-4000-product-manual.html", "contains": "emergency stop button"}
+{"question": "How long is the warranty on the robot?", "file": "customer-faq.txt", "contains": "3-year warranty"}
+{"question": "Is support available at night?", "file": "customer-faq.txt", "contains": "24/7"}
+{"question": "How soon can you deliver new robots?", "file": "customer-faq.txt", "contains": "6 to 8 weeks"}
+{"question": "Can we lease robots instead of buying them?", "file": "customer-faq.txt", "contains": "leased"}
+{"question": "Will updates interrupt a running shift?", "file": "customer-faq.txt", "contains": "maintenance windows"}
+{"question": "What is the capital of Australia?", "file": null, "contains": null}
+{"question": "Give me a recipe for banana bread", "file": null, "contains": null}
+{"question": "Who won the 2018 football world cup?", "file": null, "contains": null}

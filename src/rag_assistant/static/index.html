@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAG Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f766e%22/><text x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22>R</text></svg>" />
+    <style>
+      :root {
+        --bg: #f6f7f8; --panel: #fff; --text: #17202a; --muted: #667085; --border: #e4e7ec;
+        --accent: #0f766e; --accent-soft: #ccfbf1; --cite: #0e7490; --warn: #b45309; --bad: #b42318;
+        --user: #eef6f5; --code: #f2f4f7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117; --panel: #161b22; --text: #e6edf3; --muted: #8b949e; --border: #30363d;
+          --accent: #2dd4bf; --accent-soft: #134e4a; --cite: #67e8f9; --user: #10302d; --code: #21262d;
+        }
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; font: 14px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+      header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--panel); }
+      header h1 { font-size: 16px; margin: 0 auto 0 0; display: flex; align-items: center; gap: 8px; }
+      .logo { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; }
+      .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+      .pill.ok { color: var(--accent); border-color: var(--accent); }
+      .pill.warn { color: var(--warn); border-color: var(--warn); }
+      main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px; max-width: 1280px; margin: 0 auto; height: calc(100vh - 56px); }
+      @media (max-width: 860px) { main { grid-template-columns: 1fr; height: auto; } }
+      .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; border: 1px solid var(--border); background: var(--panel); border-radius: 8px; padding: 6px 10px; }
+      button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+      button:disabled { opacity: .5; cursor: default; }
+      .drop { border: 1.5px dashed var(--border); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); cursor: pointer; }
+      .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+      .docs { list-style: none; padding: 0; margin: 10px 0 0; overflow-y: auto; flex: 1; }
+      .docs li { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+      .docs .name { font-weight: 600; overflow-wrap: anywhere; }
+      .docs .meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+      .docs .meta button { padding: 0 6px; font-size: 12px; border: none; color: var(--muted); text-decoration: underline; background: none; }
+      .chunks { margin-top: 6px; max-height: 260px; overflow-y: auto; font-size: 12px; }
+      .chunks div { border-left: 3px solid var(--accent-soft); padding: 4px 8px; margin: 6px 0; white-space: pre-wrap; }
+      .chunks b { color: var(--accent); }
+      #chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+      .msg { max-width: 92%; }
+      .msg.user { align-self: flex-end; background: var(--user); padding: 8px 12px; border-radius: 12px 12px 2px 12px; }
+      .msg.assistant .answer { overflow-wrap: anywhere; }
+      .answer p { margin: 0 0 8px; } .answer ul, .answer ol { margin: 0 0 8px; padding-left: 20px; }
+      .answer code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
+      sup.cite { cursor: pointer; color: var(--cite); font-weight: 600; font-size: 11px; margin-left: 1px; }
+      sup.cite:hover { text-decoration: underline; }
+      .sources { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .source { font-size: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; cursor: pointer; max-width: 100%; }
+      .source.used { border-color: var(--cite); }
+      .source b { color: var(--cite); }
+      .quote { margin-top: 8px; border-left: 3px solid var(--cite); padding: 6px 10px; background: var(--code); border-radius: 0 8px 8px 0; font-size: 13px; white-space: pre-wrap; }
+      .quote .where { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+      details.debug { margin-top: 6px; font-size: 12px; color: var(--muted); }
+      details.debug table { border-collapse: collapse; margin-top: 4px; }
+      details.debug td, details.debug th { padding: 2px 8px 2px 0; text-align: left; font-variant-numeric: tabular-nums; }
+      .error { color: var(--bad); }
+      form.ask { display: flex; gap: 8px; margin-top: 12px; }
+      form.ask textarea { flex: 1; resize: none; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--panel); height: 44px; }
+      .suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .suggestions button { font-size: 12px; border-radius: 999px; }
+      .empty { margin: auto; text-align: center; color: var(--muted); max-width: 460px; }
+      .typing::after { content: "▍"; animation: blink 1s steps(2) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      .toolbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+      label.toggle { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><span class="logo">R</span> RAG Assistant</h1>
+      <span class="pill" id="pill-embed">embeddings…</span>
+      <span class="pill" id="pill-rerank" hidden></span>
+      <span class="pill" id="pill-store">store…</span>
+      <span class="pill" id="pill-llm">LLM…</span>
+    </header>
+    <main>
+      <section class="panel">
+        <h2>Knowledge base</h2>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload documents">
+          <strong>Drop files</strong> or click to upload<br /><small>PDF · Markdown · HTML · TXT</small>
+          <input type="file" id="file" multiple accept=".pdf,.md,.markdown,.html,.htm,.txt" hidden />
+        </div>
+        <button id="samples" style="margin-top: 8px">Load sample documents</button>
+        <div id="upload-status" class="pill" style="margin-top: 8px; border: none; padding: 0" aria-live="polite"></div>
+        <ul class="docs" id="docs"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="toolbar">
+          <h2 style="margin: 0">Ask your documents</h2>
+          <label class="toggle"><input type="checkbox" id="search-only" /> retrieval only (no LLM)</label>
+        </div>
+        <div id="chat">
+          <div class="empty" id="empty">
+            <p><strong>Grounded answers with citations.</strong></p>
+            <p>Questions are answered by Claude using only passages retrieved from your documents. Every claim links to the exact text it came from.</p>
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+        </div>
+        <form class="ask" id="ask">
+          <textarea id="question" placeholder="Ask a question…  (Enter to send, Shift+Enter for a new line)" aria-label="Question"></textarea>
+          <button class="primary" id="send">Ask</button>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const history = [];
+      let llmConfigured = false;
+
+      const SUGGESTIONS = [
+        "How much parental leave do new parents get?",
+        "What should I do when the robot shows error E-204?",
+        "Who do I contact if I lose my laptop?",
+        "Can we lease robots instead of buying?",
+      ];
+      $("suggestions").innerHTML = SUGGESTIONS.map((s) => `<button type="button">${esc(s)}</button>`).join("");
+      $("suggestions").onclick = (e) => { if (e.target.tagName === "BUTTON") { $("question").value = e.target.textContent; ask(); } };
+
+      // --- minimal, safe Markdown: escape first, then format ---
+      const md = (text) => {
+        const lines = esc(text).split("\n");
+        let html = "", list = null;
+        const inline = (s) => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+        for (const line of lines) {
+          const m = line.match(/^\s*(?:([-*])|(\d+)\.)\s+(.*)$/);
+          if (m) {
+            const type = m[1] ? "ul" : "ol";
+            if (list !== type) { if (list) html += `</${list}>`; html += `<${type}>`; list = type; }
+            html += `<li>${inline(m[3])}</li>`;
+          } else {
+            if (list) { html += `</${list}>`; list = null; }
+            if (line.trim()) html += `<p>${inline(line)}</p>`;
+          }
+        }
+        return html + (list ? `</${list}>` : "");
+      };
+
+      // --- health ---
+      async function loadHealth() {
+        const h = await (await fetch("/api/health")).json();
+        $("pill-embed").textContent = `${h.embedding_model} · ${h.embedding_dimension}d`;
+        if (h.reranker_model) { $("pill-rerank").hidden = false; $("pill-rerank").textContent = `rerank: ${h.reranker_model.split("/").pop()}`; }
+        $("pill-store").textContent = `${h.vector_store} · ${h.chunks} chunks`;
+        llmConfigured = h.llm_configured;
+        $("pill-llm").textContent = h.llm_configured ? h.llm_model : "LLM off: set ANTHROPIC_API_KEY";
+        $("pill-llm").className = `pill ${h.llm_configured ? "ok" : "warn"}`;
+        if (!llmConfigured) { $("search-only").checked = true; $("search-only").disabled = true; }
+      }
+
+      // --- documents ---
+      async function loadDocs() {
+        const docs = await (await fetch("/api/documents")).json();
+        $("docs").innerHTML = docs.length ? docs.map((d) => `
+          <li data-id="${d.id}">
+            <div class="name">${esc(d.title)}</div>
+            <div class="meta">${esc(d.filename)} · ${d.num_chunks} chunks
+              <button data-act="chunks">chunks</button><button data-act="delete">delete</button></div>
+            <div class="chunks" hidden></div>
+          </li>`).join("") : `<li style="color:var(--muted)">No documents yet. Upload files or load the samples.</li>`;
+        loadHealth();
+      }
+      $("docs").onclick = async (e) => {
+        const act = e.target.dataset.act, li = e.target.closest("li");
+        if (!act || !li) return;
+        if (act === "delete") { await fetch(`/api/documents/${li.dataset.id}`, { method: "DELETE" }); loadDocs(); }
+        if (act === "chunks") {
+          const box = li.querySelector(".chunks");
+          if (!box.hidden) { box.hidden = true; return; }
+          const chunks = await (await fetch(`/api/documents/${li.dataset.id}/chunks`)).json();
+          box.innerHTML = chunks.map((c) => `<div><b>#${c.index}</b> ${esc([c.heading, c.page && "p. " + c.page].filter(Boolean).join(" · "))} <small>(~${c.tokens_estimate} tokens)</small>\n${esc(c.text)}</div>`).join("");
+          box.hidden = false;
+        }
+      };
+
+      async function upload(files) {
+        for (const file of files) {
+          $("upload-status").textContent = `Indexing ${file.name}…`;
+          const body = new FormData(); body.append("file", file);
+          const res = await fetch("/api/documents", { method: "POST", body });
+          const data = await res.json();
+          $("upload-status").textContent = res.ok
+            ? `${file.name}: ${data.duplicate ? "already indexed" : `${data.document.num_chunks} chunks in ${Object.values(data.timings_ms).reduce((a, b) => a + b, 0).toFixed(0)} ms`}`
+            : `${file.name}: ${data.detail}`;
+        }
+        loadDocs();
+      }
+      $("drop").onclick = () => $("file").click();
+      $("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") $("file").click(); };
+      $("file").onchange = (e) => upload(e.target.files);
+      $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
+      $("drop").ondragleave = () => $("drop").classList.remove("over");
+      $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); upload(e.dataTransfer.files); };
+      $("samples").onclick = async () => {
+        $("upload-status").textContent = "Indexing sample documents…";
+        const res = await (await fetch("/api/documents/samples", { method: "POST" })).json();
+        $("upload-status").textContent = `Indexed ${res.length} sample documents`;
+        loadDocs();
+      };
+
+      // --- chat ---
+      const sourceLabel = (s) => [s.document_title, s.heading, s.page && `p. ${s.page}`].filter(Boolean).join(" · ");
+
+      function renderSources(el, sources, used = new Set()) {
+        el.querySelector(".sources").innerHTML = sources.map((s, i) =>
+          `<span class="source ${used.has(i + 1) ? "used" : ""}" data-n="${i + 1}" title="${esc(s.text.slice(0, 300))}"><b>[${i + 1}]</b> ${esc(sourceLabel(s))}</span>`).join("");
+        el.querySelector(".debug tbody").innerHTML = sources.map((s, i) =>
+          `<tr><td>[${i + 1}]</td><td>${esc(s.filename)}#${s.chunk_index}</td><td>${s.ranks.vector ?? "–"}</td><td>${s.ranks.keyword ?? "–"}</td><td>${s.ranks.rerank ?? "–"}</td><td>${s.similarity ?? "–"}</td></tr>`).join("");
+      }
+
+      function showQuote(el, sources, n, cited) {
+        const s = sources[n - 1];
+        const box = el.querySelector(".quote");
+        box.hidden = false;
+        box.innerHTML = `<div class="where">[${n}] ${esc(sourceLabel(s))} — ${esc(s.filename)}</div>${esc(cited ?? s.text)}`;
+      }
+
+      function newAssistantMessage() {
+        $("empty")?.remove();
+        const el = document.createElement("div");
+        el.className = "msg assistant";
+        el.innerHTML = `<div class="answer typing"></div><div class="sources"></div><div class="quote" hidden></div>
+          <details class="debug"><summary>Retrieval details</summary><div class="timings"></div>
+          <table><thead><tr><th>#</th><th>chunk</th><th>vector</th><th>keyword</th><th>rerank</th><th>cosine</th></tr></thead><tbody></tbody></table></details>`;
+        $("chat").append(el);
+        return el;
+      }
+
+      async function ask() {
+        const question = $("question").value.trim();
+        if (!question) return;
+        $("question").value = "";
+        $("send").disabled = true;
+        $("empty")?.remove();
+        const userEl = document.createElement("div");
+        userEl.className = "msg user"; userEl.textContent = question;
+        $("chat").append(userEl);
+        const el = newAssistantMessage();
+        const answerEl = el.querySelector(".answer");
+        try {
+          if ($("search-only").checked) await searchOnly(question, el, answerEl);
+          else await streamAnswer(question, el, answerEl);
+        } catch (err) {
+          answerEl.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+        } finally {
+          answerEl.classList.remove("typing");
+          $("send").disabled = false;
+          $("chat").scrollTop = $("chat").scrollHeight;
+        }
+      }
+
+      async function searchOnly(question, el, answerEl) {
+        const res = await (await fetch("/api/search", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query: question }) })).json();
+        answerEl.innerHTML = res.hits.length ? `<p>Top ${res.hits.length} passages (retrieval only, no LLM):</p>` : "<p>No relevant passages found.</p>";
+        renderSources(el, res.hits);
+        el.querySelector(".timings").textContent = Object.entries(res.timings_ms).map(([k, v]) => `${k} ${v} ms`).join(" · ");
+        el.querySelector(".sources").onclick = (e) => { const n = e.target.closest(".source")?.dataset.n; if (n) showQuote(el, res.hits, +n); };
+        if (res.hits[0]) showQuote(el, res.hits, 1);
+      }
+
+      async function streamAnswer(question, el, answerEl) {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ question, history }),
+        });
+        if (!res.ok) throw new Error((await res.json()).detail ?? res.statusText);
+
+        let sources = [], text = "", rendered = "";
+        const used = new Set(), citeTexts = []; // each marker keeps its own cited passage
+        const reader = res.body.getReader(), decoder = new TextDecoder();
+        let buffer = "";
+        // Citations arrive as separate events right after the text they support; insert a marker there.
+        const render = () => {
+          answerEl.innerHTML = md(rendered).replace(/⟦(\d+):(\d+)⟧/g, (_, n, c) => `<sup class="cite" data-n="${n}" data-c="${c}">[${n}]</sup>`);
+        };
+
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let idx;
+          while ((idx = buffer.indexOf("\n\n")) >= 0) {
+            const raw = buffer.slice(0, idx); buffer = buffer.slice(idx + 2);
+            const type = raw.match(/^event: (.*)$/m)?.[1];
+            const data = JSON.parse(raw.match(/^data: (.*)$/m)?.[1] ?? "{}");
+            if (type === "sources") { sources = data.sources; renderSources(el, sources); el.querySelector(".timings").textContent = `retrieval ${data.retrieval_ms} ms`; }
+            else if (type === "text") { text += data.text; rendered += data.text; render(); }
+            else if (type === "citation") {
+              // Several citations of the same source in a row become one marker.
+              if (!new RegExp(`⟦${data.source}:\\d+⟧$`).test(rendered)) rendered += `⟦${data.source}:${citeTexts.push(data.cited_text) - 1}⟧`;
+              used.add(data.source); render(); renderSources(el, sources, used);
+            } else if (type === "error") { answerEl.insertAdjacentHTML("beforeend", `<p class="error">${esc(data.message)}</p>`); }
+            else if (type === "done") {
+              const u = data.usage ?? {}, t = data.timings_ms ?? {};
+              const parts = [el.querySelector(".timings").textContent];
+              if (t.time_to_first_token) parts.push(`first token ${t.time_to_first_token} ms`, `total ${t.generation} ms`);
+              if (u.input_tokens) parts.push(`${u.input_tokens} in / ${u.output_tokens} out tokens${u.cache_read_input_tokens ? ` (${u.cache_read_input_tokens} cached)` : ""}`);
+              if (data.model) parts.push(data.model);
+              el.querySelector(".timings").textContent = parts.join(" · ");
+            }
+            $("chat").scrollTop = $("chat").scrollHeight;
+          }
+        }
+        el.onclick = (e) => {
+          const n = e.target.dataset.n ?? e.target.closest(".source")?.dataset.n;
+          if (n) showQuote(el, sources, +n, e.target.dataset.c !== undefined ? citeTexts[+e.target.dataset.c] : undefined);
+        };
+        history.push({ role: "user", content: question }, { role: "assistant", content: text });
+      }
+
+      $("ask").onsubmit = (e) => { e.preventDefault(); ask(); };
+      $("question").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } };
+      loadDocs();
+    </script>
+  </body>
+</html>

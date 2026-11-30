@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  UV_VERSION: '0.13.9'
+  FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.fastembed-cache
+
+jobs:
+  quality:
+    name: Lint, format & types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { version: '${{ env.UV_VERSION }}', enable-cache: true }
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    name: Tests (incl. pgvector)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: rag_test }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rag_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { version: '${{ env.UV_VERSION }}', enable-cache: true }
+      - run: uv sync --frozen
+      - run: uv run pytest -v
+
+  retrieval-eval:
+    name: Retrieval quality gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { version: '${{ env.UV_VERSION }}', enable-cache: true }
+      - uses: actions/cache@v4
+        with:
+          path: .fastembed-cache
+          key: fastembed-${{ hashFiles('src/rag_assistant/config.py') }}
+      - run: uv sync --frozen
+      - name: Evaluate retrieval (fails the build on regressions)
+        run: |
+          set -o pipefail
+          uv run python eval/run_retrieval_eval.py --min-recall 0.95 --min-rejection 1.0 --json eval-results.json \
+            | tee eval-output.txt
+      - name: Publish results to the job summary
+        if: always()
+        run: |
+          { echo '### Retrieval eval'; echo '```'; cat eval-output.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: retrieval-eval, path: eval-results.json }
+
+  docker:
+    name: Docker build & smoke test
+    runs-on: ubuntu-latest
+    needs: [quality, test]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start app + pgvector
+        env:
+          # Optional repository secret: enables the live Claude step of the smoke test.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: docker compose up -d --build --wait
+      - name: Smoke test (ingest, retrieve, relevance gate, chat)
+        run: ./scripts/smoke.sh
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs

@@ -1,0 +1,33 @@
+# RAG Assistant + PostgreSQL/pgvector
+#
+#   export ANTHROPIC_API_KEY=sk-ant-...      # optional: without it, retrieval works and chat is disabled
+#   docker compose up --build -d
+#   open http://localhost:8000              # API docs: http://localhost:8000/docs
+name: rag-assistant
+
+services:
+  app:
+    build: .
+    ports: ['8000:8000']
+    environment:
+      DATABASE_URL: postgresql://rag:rag@db:5432/rag
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_EFFORT: ${LLM_EFFORT:-low}
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rag -d rag']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

@@ -1,0 +1,64 @@
+[project]
+name = "rag-assistant"
+version = "1.0.0"
+description = "Retrieval-augmented generation over your documents: hybrid search with pgvector, reranking, and cited answers from Claude."
+readme = "README.md"
+authors = [{ name = "Filip Ralic" }]
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=2.15.0",
+    "beautifulsoup4>=4.15.0",
+    "fastapi>=0.165.0",
+    "fastembed>=0.9.1",
+    "numpy>=2.5.5",
+    "pgvector>=0.5.1",
+    "psycopg-pool>=3.3.3",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "pypdf>=7.2.0",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+# Resolve one lockfile that works on Linux (Docker/CI) and on Intel + Apple Silicon Macs.
+required-environments = [
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # typographic dashes in prompts/docs are intentional
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["rag_assistant"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["fastembed.*", "pgvector.*", "bs4.*"]
+ignore_missing_imports = true

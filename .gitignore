@@ -1,0 +1,12 @@
+.venv
+__pycache__
+*.pyc
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage
+.fastembed-cache
+eval-results.json
+eval-output.txt
+.env
+.DS_Store

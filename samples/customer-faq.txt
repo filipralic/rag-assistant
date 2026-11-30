@@ -1,0 +1,19 @@
+Northwind Robotics - Customer FAQ
+
+What warranty comes with the NW-4000?
+Every NW-4000 includes a 3-year warranty covering parts and labor. The battery pack is covered for 3 years or 2,000 charge cycles, whichever comes first. Damage caused by overloading or unauthorized modifications is not covered.
+
+What are your support hours?
+Customers on an Enterprise support plan get 24/7 phone and email support with a 1-hour response time for critical issues. Standard support is available Monday to Friday, 08:00 to 18:00 CET, with a next-business-day response time.
+
+How long does delivery take?
+Standard lead time for new NW-4000 orders is 6 to 8 weeks. Orders of more than 20 robots are scheduled individually by your account manager.
+
+Can I return a robot?
+Unused robots in their original packaging can be returned within 30 days of delivery for a full refund. Robots that have been deployed are not eligible for return, but can be sent in for repair under warranty.
+
+Do you offer financing?
+Yes. Robots can be leased over 36 or 60 months through our financing partner, including maintenance and software updates.
+
+How do software updates work?
+Fleet software is updated over the air. Updates are installed only during maintenance windows that you configure in the Fleet Manager, so robots are never updated during a shift.

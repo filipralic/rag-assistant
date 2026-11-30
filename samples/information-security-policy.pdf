@@ -1,0 +1,109 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 1132 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+56 790 Td
+(Northwind Robotics Information Security Policy) Tj T*
+(Version 3.2 - owned by the Security team) Tj T*
+() Tj T*
+(1. Purpose and scope) Tj T*
+(This policy applies to all employees, contractors and systems of Northwind Robotics.) Tj T*
+(It defines the minimum security controls everyone must follow.) Tj T*
+() Tj T*
+(2. Passwords and authentication) Tj T*
+(Passwords must be at least 14 characters long. Use the company password manager) Tj T*
+(to generate and store them. Passwords are not rotated on a schedule; they must be) Tj T*
+(changed immediately if there is any suspicion that they were exposed.) Tj T*
+(Multi-factor authentication \(MFA\) is mandatory for all company accounts.) Tj T*
+(Administrators must use a hardware security key as their second factor.) Tj T*
+() Tj T*
+(3. Device security) Tj T*
+(Company laptops must have full-disk encryption enabled and lock automatically) Tj T*
+(after 5 minutes of inactivity. Operating system updates must be installed within) Tj T*
+(14 days of release. Personal devices may only access email and chat through) Tj T*
+(the managed mobile app.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 738 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+56 790 Td
+(4. Data classification) Tj T*
+(All information is classified into one of four levels:) Tj T*
+(Public - may be shared with anyone, for example published marketing material.) Tj T*
+(Internal - for employees only, for example the employee handbook.) Tj T*
+(Confidential - limited to the teams that need it, for example customer contracts.) Tj T*
+(Restricted - the most sensitive data, for example source code signing keys and) Tj T*
+(personal data of employees. Restricted data must never leave approved systems.) Tj T*
+() Tj T*
+(5. Access reviews) Tj T*
+(Managers review the access rights of their team members every quarter.) Tj T*
+(Access is removed within 24 hours when someone leaves the company.) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 605 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+56 790 Td
+(6. Incident reporting) Tj T*
+(Report any suspected security incident within 1 hour of noticing it by emailing) Tj T*
+(security@northwind.example. For critical incidents, such as a lost laptop with) Tj T*
+(Restricted data or a suspected breach, also call the 24/7 security hotline.) Tj T*
+(Do not try to investigate or clean up an incident yourself before reporting it.) Tj T*
+() Tj T*
+(7. Security training) Tj T*
+(All employees complete security awareness training in their first week and) Tj T*
+(a refresher every year. Phishing simulations are run every quarter.) Tj T*
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Title (Information Security Policy) >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000001408 00000 n 
+0000001534 00000 n 
+0000002323 00000 n 
+0000002449 00000 n 
+0000003105 00000 n 
+0000003231 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R /Info 10 0 R >>
+startxref
+3290
+%%EOF
